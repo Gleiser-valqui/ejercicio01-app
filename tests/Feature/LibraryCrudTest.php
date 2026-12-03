@@ -1,16 +1,21 @@
 <?php
 
-use App\Models\Autor;
+use App\Models\Autore;
 use App\Models\Categoria;
 use App\Models\Devolucion;
 use App\Models\Libro;
 use App\Models\Prestamo;
 use App\Models\Sancion;
+use App\Models\User;
 use App\Models\Usuario;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
 uses(TestCase::class, LazilyRefreshDatabase::class);
+
+beforeEach(function () {
+    $this->actingAs(User::factory()->create());
+});
 
 it('completes category, author, and book CRUD with standard foreign keys', function () {
     $this->get(route('categorias.create'))->assertOk();
@@ -36,7 +41,7 @@ it('completes category, author, and book CRUD with standard foreign keys', funct
         'biografia' => 'Autora.',
     ])->assertRedirect(route('autores.index'));
 
-    $autor = Autor::where('apellido', 'Lovelace')->firstOrFail();
+    $autor = Autore::where('apellido', 'Lovelace')->firstOrFail();
     $this->get(route('autores.index'))->assertOk()->assertSee('Lovelace');
     $this->put(route('autores.update', $autor), [
         'nombre' => 'Augusta Ada',
@@ -50,7 +55,7 @@ it('completes category, author, and book CRUD with standard foreign keys', funct
         'titulo' => 'Introducción a la ciencia',
         'cod_sbn' => '9781111111111',
         'editorial' => 'Editorial',
-        'anio_publicacion' => 2020,
+        'anio_publicacion' => '2020-01-01',
         'autor_id' => $autor->id,
         'categoria_id' => $categoria->id,
         'cantidad_total' => 4,
@@ -71,7 +76,7 @@ it('completes category, author, and book CRUD with standard foreign keys', funct
         'titulo' => 'Ciencia para todos',
         'cod_sbn' => '9781111111111',
         'editorial' => 'Editorial',
-        'anio_publicacion' => 2021,
+        'anio_publicacion' => '2021-01-01',
         'autor_id' => $autor->id,
         'categoria_id' => $categoria->id,
         'cantidad_total' => 5,
@@ -107,6 +112,9 @@ it('completes loan and return CRUD using their foreign key columns', function ()
     ]);
     $libro = Libro::create([
         'titulo' => 'Historia general',
+        'cod_sbn' => '9782222222222',
+        'editorial' => 'Editorial',
+        'anio_publicacion' => '2020-01-01',
         'categoria_id' => $categoria->id,
         'cantidad_total' => 2,
         'cantidad_disponible' => 2,
@@ -116,10 +124,10 @@ it('completes loan and return CRUD using their foreign key columns', function ()
     $this->get(route('prestamos.create'))->assertOk();
     $this->post(route('prestamos.store'), [
         'usuario_id' => $usuario->id,
-        'libro_id' => $libro->id,
+        'libros' => [$libro->id],
         'fecha_prestamo' => '2026-11-18',
         'fecha_vencimiento' => '2026-11-25',
-        'estado' => 'activo',
+        'estado' => 'pendiente',
     ])->assertRedirect(route('prestamos.index'));
 
     $prestamo = Prestamo::firstOrFail();
@@ -137,11 +145,16 @@ it('completes loan and return CRUD using their foreign key columns', function ()
 
     $this->put(route('prestamos.update', $prestamo), [
         'usuario_id' => $usuario->id,
-        'libro_id' => $libro->id,
+        'libros' => [$libro->id],
         'fecha_prestamo' => '2026-11-18',
         'fecha_vencimiento' => '2026-11-26',
-        'estado' => 'devuelto',
+        'estado' => 'pendiente',
     ])->assertRedirect(route('prestamos.index'));
+    $this->assertDatabaseHas('prestamos', [
+        'id' => $prestamo->id,
+        'fecha_vencimiento' => '2026-11-26',
+        'estado' => 'pendiente',
+    ]);
 
     $this->get(route('devoluciones.create'))->assertOk();
     $this->post(route('devoluciones.store'), [
@@ -155,7 +168,12 @@ it('completes loan and return CRUD using their foreign key columns', function ()
     $this->assertDatabaseHas('devoluciones', [
         'id' => $devolucion->id,
         'prestamo_id' => $prestamo->id,
+        'estado_libro' => 'Bueno',
         'observaciones' => 'Sin daños.',
+    ]);
+    $this->assertDatabaseHas('prestamos', [
+        'id' => $prestamo->id,
+        'estado' => 'devuelto',
     ]);
     $this->get(route('devoluciones.index'))->assertOk();
     $this->get(route('devoluciones.edit', $devolucion))->assertOk();
@@ -165,8 +183,17 @@ it('completes loan and return CRUD using their foreign key columns', function ()
         'estado_libro' => 'Bueno',
         'observaciones' => 'Devuelto en buen estado.',
     ])->assertRedirect(route('devoluciones.index'));
+    $this->assertDatabaseHas('devoluciones', [
+        'id' => $devolucion->id,
+        'fecha_devolucion' => '2026-11-27',
+        'observaciones' => 'Devuelto en buen estado.',
+    ]);
 
     $this->delete(route('devoluciones.destroy', $devolucion))->assertRedirect(route('devoluciones.index'));
+    $this->assertDatabaseHas('prestamos', [
+        'id' => $prestamo->id,
+        'estado' => 'pendiente',
+    ]);
     $this->delete(route('prestamos.destroy', $prestamo))->assertRedirect(route('prestamos.index'));
     $this->assertDatabaseMissing('detalle_prestamo', ['prestamo_id' => $prestamo->id]);
 });
@@ -254,13 +281,13 @@ it('creates a sanction related to a user id', function () {
         'fecha_inicio' => '2026-11-18',
         'fecha_fin' => null,
         'motivo' => 'Prueba.',
-        'estado' => 'Activa',
+        'estado' => 'activo',
     ])->assertRedirect(route('sanciones.index'));
 
     $this->assertDatabaseHas('sanciones', [
         'usuario_id' => $usuario->id,
         'tipo' => 'Multa',
-        'estado' => 'Activa',
+        'estado' => 'activo',
     ]);
 });
 
@@ -294,13 +321,13 @@ it('updates a sanction while keeping its user foreign key', function () {
         'fecha_inicio' => '2026-11-18',
         'fecha_fin' => null,
         'motivo' => 'Actualización.',
-        'estado' => 'Pagada',
+        'estado' => 'inactivo',
     ])->assertRedirect(route('sanciones.index'));
 
     $this->assertDatabaseHas('sanciones', [
         'id' => $sancion->id,
         'monto' => 15,
-        'estado' => 'Pagada',
+        'estado' => 'inactivo',
     ]);
 });
 
@@ -321,7 +348,7 @@ it('deletes a sanction', function () {
         'dias_suspension' => 0,
         'fecha_inicio' => '2026-11-18',
         'motivo' => 'Prueba.',
-        'estado' => 'Activa',
+        'estado' => 'activo',
     ]);
 
     $this->delete(route('sanciones.destroy', $sancion))->assertRedirect(route('sanciones.index'));

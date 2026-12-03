@@ -3,15 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Categoria;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class CategoriaController extends Controller
 {
     public function index(): View
     {
-        $categorias = Categoria::all();
+        $categorias = Categoria::get();
 
         return view('categorias.index', compact('categorias'));
     }
@@ -23,19 +23,15 @@ class CategoriaController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'nombre' => 'required|string|max:255',
-            'descripcion' => 'nullable|string|max:255',
+            'descripcion' => 'nullable|string',
             'estado' => 'required|in:activo,inactivo',
         ], [
             'estado.in' => 'El estado debe ser activo o inactivo.',
         ]);
 
-        $categoria = new Categoria;
-        $categoria->nombre = $request->nombre;
-        $categoria->descripcion = $request->descripcion;
-        $categoria->estado = $request->estado;
-        $categoria->save();
+        Categoria::create($validated);
 
         return redirect()->route('categorias.index')->with('correcto', 'Categoría creada correctamente.');
     }
@@ -49,27 +45,23 @@ class CategoriaController extends Controller
 
     public function update(Request $request, int $id): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'nombre' => 'required|string|max:255',
-            'descripcion' => 'nullable|string|max:255',
+            'descripcion' => 'nullable|string',
             'estado' => 'required|in:activo,inactivo',
         ], [
             'estado.in' => 'El estado debe ser activo o inactivo.',
         ]);
 
         $categoria = Categoria::findOrFail($id);
-        $categoria->nombre = $request->nombre;
-        $categoria->descripcion = $request->descripcion;
-        $categoria->estado = $request->estado;
-        $categoria->save();
+        $categoria->update($validated);
 
         return redirect()->route('categorias.index')->with('correcto', 'Categoría actualizada correctamente.');
     }
 
     public function destroy(int $id): RedirectResponse
     {
-        $categoria = Categoria::findOrFail($id);
-        $categoria->delete();
+        Categoria::findOrFail($id)->delete();
 
         return redirect()->route('categorias.index')->with('correcto', 'Categoría eliminada correctamente.');
     }

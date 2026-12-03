@@ -31,7 +31,7 @@
 
         <div class="flex flex-col">
             <label for="nacionalidad">Nacionalidad</label>
-            <input type="text" name="nacionalidad" id="nacionalidad" value="{{ old('nacionalidad', $autor->nacionalidad) }}" class="rounded border border-gray-300 px-2 py-1">
+            <input type="text" name="nacionalidad" id="nacionalidad" value="{{ old('nacionalidad', $autor->nacionalidad) }}" class="rounded border border-gray-300 px-2 py-1" required>
             @error('nacionalidad')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror

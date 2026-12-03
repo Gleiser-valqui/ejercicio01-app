@@ -12,22 +12,14 @@
         @method('PUT')
 
         <div class="flex flex-col">
-            <label for="prestamo_id">Préstamo</label>
-            <select name="prestamo_id" id="prestamo_id" class="rounded border border-gray-300 bg-white px-2 py-1" required>
-                @foreach($prestamos as $prestamo)
-                    <option value="{{ $prestamo->id }}" {{ old('prestamo_id', $devolucion->prestamo_id) == $prestamo->id ? 'selected' : '' }}>
-                        Préstamo #{{ $prestamo->id }} - {{ $prestamo->usuario->nombres ?? 'Sin usuario' }}
-                    </option>
-                @endforeach
-            </select>
-            @error('prestamo_id')
-                <span class="text-sm text-red-500">{{ $message }}</span>
-            @enderror
+            <label for="prestamo_id">Préstamo asociado</label>
+            <input type="hidden" name="prestamo_id" id="prestamo_id" value="{{ old('prestamo_id', $devolucion->prestamo_id) }}">
+            <input type="text" value="Préstamo #{{ old('prestamo_id', $devolucion->prestamo_id) }}" class="rounded border border-gray-300 bg-gray-100 px-2 py-1" disabled>
         </div>
 
         <div class="flex flex-col">
             <label for="fecha_devolucion">Fecha de devolución</label>
-            <input type="date" name="fecha_devolucion" id="fecha_devolucion" value="{{ old('fecha_devolucion', $devolucion->fecha_devolucion->format('Y-m-d')) }}" class="rounded border border-gray-300 px-2 py-1" required>
+            <input type="date" name="fecha_devolucion" id="fecha_devolucion" value="{{ old('fecha_devolucion', $devolucion->fecha_devolucion) }}" class="rounded border border-gray-300 px-2 py-1" required>
             @error('fecha_devolucion')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror
@@ -35,7 +27,10 @@
 
         <div class="flex flex-col">
             <label for="estado_libro">Estado del libro</label>
-            <input type="text" name="estado_libro" id="estado_libro" value="{{ old('estado_libro', $devolucion->estado_libro) }}" class="rounded border border-gray-300 px-2 py-1">
+            <select name="estado_libro" id="estado_libro" class="rounded border border-gray-300 bg-white px-2 py-1" required>
+                <option value="Bueno" {{ old('estado_libro', $devolucion->estado_libro) == 'Bueno' ? 'selected' : '' }}>Bueno</option>
+                <option value="Dañado" {{ old('estado_libro', $devolucion->estado_libro) == 'Dañado' ? 'selected' : '' }}>Dañado</option>
+            </select>
             @error('estado_libro')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror

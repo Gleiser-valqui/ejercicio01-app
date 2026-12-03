@@ -13,7 +13,7 @@ return new class extends Migration
             $table->foreignId('usuario_id')->constrained('usuarios')->cascadeOnDelete();
             $table->date('fecha_prestamo');
             $table->date('fecha_vencimiento');
-            $table->string('estado', 30)->default('activo');
+            $table->string('estado', 30)->default('pendiente');
             $table->text('observaciones')->nullable();
             $table->timestamps();
         });

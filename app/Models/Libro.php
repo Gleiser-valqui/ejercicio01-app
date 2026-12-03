@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Libro extends Model
 {
@@ -25,21 +24,25 @@ class Libro extends Model
 
     public function categoria(): BelongsTo
     {
-        return $this->belongsTo(Categoria::class);
+        return $this->belongsTo(Categoria::class, 'categoria_id');
+    }
+
+    public function categorias(): BelongsTo
+    {
+        return $this->categoria();
     }
 
     public function autores(): BelongsToMany
     {
-        return $this->belongsToMany(Autor::class, 'libro_autor', 'libro_id', 'autor_id')
-            ->withTimestamps();
+        return $this->belongsToMany(Autore::class, 'libro_autor', 'libro_id', 'autor_id')->withTimestamps();
     }
 
-    public function detallePrestamos(): HasMany
+    public function detallesPrestamo()
     {
-        return $this->hasMany(DetallePrestamo::class);
+        return $this->hasMany(DetallePrestamo::class, 'libro_id');
     }
 
-    public function prestamos(): BelongsToMany
+    public function prestamos()
     {
         return $this->belongsToMany(Prestamo::class, 'detalle_prestamo', 'libro_id', 'prestamo_id')
             ->withPivot('cantidad', 'estado')

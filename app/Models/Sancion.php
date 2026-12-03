@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Sancion extends Model
 {
@@ -22,22 +21,13 @@ class Sancion extends Model
         'estado',
     ];
 
-    protected function casts(): array
+    public function usuario()
     {
-        return [
-            'es_multa' => 'boolean',
-            'fecha_inicio' => 'date',
-            'fecha_fin' => 'date',
-        ];
+        return $this->belongsTo(Usuario::class, 'usuario_id');
     }
 
-    public function usuario(): BelongsTo
+    public function prestamo()
     {
-        return $this->belongsTo(Usuario::class);
-    }
-
-    public function prestamo(): BelongsTo
-    {
-        return $this->belongsTo(Prestamo::class);
+        return $this->belongsTo(Prestamo::class, 'prestamo_id');
     }
 }

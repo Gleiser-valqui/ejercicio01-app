@@ -7,7 +7,7 @@
 @endsection
 
 @section('contenido')
-    <form action="{{ route('prestamos.store') }}" method="POST" class="grid grid-cols-2 gap-4">
+    <form action="{{ route('prestamos.store') }}" method="POST" class="grid grid-cols-2 gap-4" x-data="{ libroSeleccionado: @js(old('libros.0', '')) }">
         @csrf
 
         <div class="flex flex-col">
@@ -27,15 +27,19 @@
 
         <div class="flex flex-col">
             <label for="libro_id">Libro</label>
-            <select name="libro_id" id="libro_id" class="rounded border border-gray-300 bg-white px-2 py-1" required>
+            <select id="libro_id" x-model="libroSeleccionado" class="rounded border border-gray-300 bg-white px-2 py-1" required>
                 <option value="">Seleccione un libro</option>
                 @foreach($libros as $libro)
-                    <option value="{{ $libro->id }}" {{ old('libro_id') == $libro->id ? 'selected' : '' }}>
+                    <option value="{{ $libro->id }}" {{ old('libros.0') == $libro->id ? 'selected' : '' }}>
                         {{ $libro->titulo }} (disponibles: {{ $libro->cantidad_disponible }})
                     </option>
                 @endforeach
             </select>
-            @error('libro_id')
+            <input type="hidden" name="libros[]" :value="libroSeleccionado">
+            @error('libros')
+                <span class="text-sm text-red-500">{{ $message }}</span>
+            @enderror
+            @error('libros.0')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror
         </div>
@@ -59,19 +63,10 @@
         <div class="flex flex-col">
             <label for="estado">Estado</label>
             <select name="estado" id="estado" class="rounded border border-gray-300 bg-white px-2 py-1" required>
-                <option value="activo" {{ old('estado', 'activo') == 'activo' ? 'selected' : '' }}>Activo</option>
+                <option value="pendiente" {{ old('estado', 'pendiente') == 'pendiente' ? 'selected' : '' }}>Pendiente</option>
                 <option value="devuelto" {{ old('estado') == 'devuelto' ? 'selected' : '' }}>Devuelto</option>
-                <option value="retrasado" {{ old('estado') == 'retrasado' ? 'selected' : '' }}>Retrasado</option>
             </select>
             @error('estado')
-                <span class="text-sm text-red-500">{{ $message }}</span>
-            @enderror
-        </div>
-
-        <div class="col-span-2 flex flex-col">
-            <label for="observaciones">Observaciones</label>
-            <textarea name="observaciones" id="observaciones" class="rounded border border-gray-300 px-2 py-1">{{ old('observaciones') }}</textarea>
-            @error('observaciones')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror
         </div>

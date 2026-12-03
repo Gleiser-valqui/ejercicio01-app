@@ -5,63 +5,52 @@ namespace App\Http\Controllers;
 use App\Models\Prestamo;
 use App\Models\Sancion;
 use App\Models\Usuario;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class SancionController extends Controller
 {
     public function index(): View
     {
-        $sanciones = Sancion::with('usuario')->get();
+        $sanciones = Sancion::with(['usuario', 'prestamo'])->get();
 
         return view('sanciones.index', compact('sanciones'));
     }
 
     public function create(): View
     {
-        $usuarios = Usuario::all();
-        $prestamos = Prestamo::all();
+        $usuarios = Usuario::get();
+        $prestamos = Prestamo::get();
 
         return view('sanciones.create', compact('usuarios', 'prestamos'));
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'usuario_id' => 'required|exists:usuarios,id',
             'prestamo_id' => 'nullable|exists:prestamos,id',
-            'tipo' => 'required|in:Multa,Suspensión,Amonestación',
-            'es_multa' => 'nullable|boolean',
+            'tipo' => 'required|string|max:255',
+            'es_multa' => 'required|boolean',
             'monto' => 'required|numeric|min:0',
             'dias_suspension' => 'required|integer|min:0',
-            'fecha_inicio' => 'nullable|date',
+            'fecha_inicio' => 'required|date',
             'fecha_fin' => 'nullable|date|after_or_equal:fecha_inicio',
             'motivo' => 'required|string',
-            'estado' => 'required|in:Activa,Pagada,Cumplida',
+            'estado' => 'required|in:activo,inactivo',
         ]);
 
-        $sancion = new Sancion;
-        $sancion->usuario_id = $request->usuario_id;
-        $sancion->prestamo_id = $request->prestamo_id;
-        $sancion->tipo = $request->tipo;
-        $sancion->es_multa = $request->es_multa ? 1 : 0;
-        $sancion->monto = $request->monto;
-        $sancion->dias_suspension = $request->dias_suspension;
-        $sancion->fecha_inicio = $request->fecha_inicio;
-        $sancion->fecha_fin = $request->fecha_fin;
-        $sancion->motivo = $request->motivo;
-        $sancion->estado = $request->estado;
-        $sancion->save();
+        Sancion::create($validated);
 
-        return redirect()->route('sanciones.index')->with('correcto', 'Sanción registrada correctamente.');
+        return redirect()->route('sanciones.index')->with('success', 'Sanción creada exitosamente.');
     }
 
     public function edit(int $id): View
     {
         $sancion = Sancion::findOrFail($id);
-        $usuarios = Usuario::all();
-        $prestamos = Prestamo::all();
+        $usuarios = Usuario::get();
+        $prestamos = Prestamo::get();
 
         return view('sanciones.edit', compact('sancion', 'usuarios', 'prestamos'));
     }
@@ -69,40 +58,28 @@ class SancionController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $sancion = Sancion::findOrFail($id);
-
-        $request->validate([
+        $validated = $request->validate([
             'usuario_id' => 'required|exists:usuarios,id',
             'prestamo_id' => 'nullable|exists:prestamos,id',
-            'tipo' => 'required|in:Multa,Suspensión,Amonestación',
-            'es_multa' => 'nullable|boolean',
+            'tipo' => 'required|string|max:255',
+            'es_multa' => 'required|boolean',
             'monto' => 'required|numeric|min:0',
             'dias_suspension' => 'required|integer|min:0',
-            'fecha_inicio' => 'nullable|date',
+            'fecha_inicio' => 'required|date',
             'fecha_fin' => 'nullable|date|after_or_equal:fecha_inicio',
             'motivo' => 'required|string',
-            'estado' => 'required|in:Activa,Pagada,Cumplida',
+            'estado' => 'required|in:activo,inactivo',
         ]);
 
-        $sancion->usuario_id = $request->usuario_id;
-        $sancion->prestamo_id = $request->prestamo_id;
-        $sancion->tipo = $request->tipo;
-        $sancion->es_multa = $request->es_multa ? 1 : 0;
-        $sancion->monto = $request->monto;
-        $sancion->dias_suspension = $request->dias_suspension;
-        $sancion->fecha_inicio = $request->fecha_inicio;
-        $sancion->fecha_fin = $request->fecha_fin;
-        $sancion->motivo = $request->motivo;
-        $sancion->estado = $request->estado;
-        $sancion->save();
+        $sancion->update($validated);
 
-        return redirect()->route('sanciones.index')->with('correcto', 'Sanción actualizada correctamente.');
+        return redirect()->route('sanciones.index')->with('success', 'Sanción actualizada exitosamente.');
     }
 
     public function destroy(int $id): RedirectResponse
     {
-        $sancion = Sancion::findOrFail($id);
-        $sancion->delete();
+        Sancion::findOrFail($id)->delete();
 
-        return redirect()->route('sanciones.index')->with('correcto', 'Sanción eliminada correctamente.');
+        return redirect()->route('sanciones.index')->with('success', 'Sanción eliminada exitosamente.');
     }
 }

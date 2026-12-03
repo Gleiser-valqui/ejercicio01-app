@@ -3,20 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>inicio</title>
+    <title>Sistema de Biblioteca</title>
     @vite(['resources/css/app.css','resources/js/app.js'])
 </head>
 <body>
     <div class="flex min-h-screen"><!-- div contenedor -->
         <!-- menu lateral -->
          <div class="w-75 bg-gray-800 flex flex-col justify-between">
-            <div>
-                <div class="text-white flex p-4 items-center gap-3">
+            <div class="flex flex-col">
+                <div class="text-white flex p-4 items-center gap-5">
                     <div class="bg-blue-700 p-3 rounded-lg"><!-- logo -->
-                        <i class="fa-solid fa-users-gear text-2xl"></i>
-                    </div>Panel de Administrador
-                </div>
-                <div class="text-white py-4 px-3">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <span class="font-bold text-lg">Sistema de Biblioteca</span>
+                </div><!-- fin del logo -->
+                <div class="text-white  py-4 px-5">
                     <!-- menu lateral -->
                     @include('layouts.partials.menu')
                 </div><!-- fin del menú del sidebar -->
@@ -29,27 +30,28 @@
                     </button>
                 </form>
             </div>
-         </div>
+         </div><!-- fin del menu lateral -->
          <!-- contenido principal -->
-          <div class="flex-1">
-            <!-- encabezado del contenido principla -->
-            <div class="bg-slate-200 p-4">
-                <div class="bg-slate-200 p-4 flex justify-between items-center px-4">
-                    <div>Sistema de gestion de biblioteca | <span class="font-bold text-lg">@yield('subtitulo')</span>
-                    </div>
-                    <div>
-                        @yield('boton-crear')
-                    </div>
+         <div class="flex-1 bg-slate-100 flex flex-col">
+            <!-- encabezado del contenido principal -->
+            <div class="bg-slate-200 px-5 py-3 flex justify-between items-center w-full shrink-0">
+                <!-- titulo del encabezado -->
+                <div>
+                    Sistema de gestion de biblioteca | <span class="font-bold text-lg">@yield('subtitulo')</span>
                 </div>
-                <!-- fin del encabezado -->
+                <!-- boton crear a la derecha -->
+                <div class="flex items-center shrink-0">
+                    @yield('boton-crear')
+                </div>
             </div>
-            
-            <!-- contenido del contenidom principal -->
-            <div class="p-5">
+            <!-- fin del encabezado -->
+
+            <!-- contenido del contenido principal -->
+            <div class="p-3 flex-1 min-h-0 overflow-hidden">
                 @yield('contenido')
             </div>
         </div>
-          
+        </div>
     </div>
 </body>
 </html>

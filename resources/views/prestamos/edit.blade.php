@@ -7,7 +7,7 @@
 @endsection
 
 @section('contenido')
-    <form action="{{ route('prestamos.update', $prestamo->id) }}" method="POST" class="grid grid-cols-2 gap-4">
+    <form action="{{ route('prestamos.update', $prestamo->id) }}" method="POST" class="grid grid-cols-2 gap-4" x-data="{ libroSeleccionado: @js(old('libros.0', $prestamo->detalles->first()->id_libro ?? '')) }">
         @csrf
         @method('PUT')
 
@@ -27,21 +27,25 @@
 
         <div class="flex flex-col">
             <label for="libro_id">Libro</label>
-            <select name="libro_id" id="libro_id" class="rounded border border-gray-300 bg-white px-2 py-1" required>
+            <select id="libro_id" x-model="libroSeleccionado" class="rounded border border-gray-300 bg-white px-2 py-1" required>
                 @foreach($libros as $libro)
-                    <option value="{{ $libro->id }}" {{ old('libro_id', $prestamo->detalles->first()->libro_id ?? '') == $libro->id ? 'selected' : '' }}>
+                    <option value="{{ $libro->id }}" {{ old('libros.0', $prestamo->detalles->first()->id_libro ?? '') == $libro->id ? 'selected' : '' }}>
                         {{ $libro->titulo }} (disponibles: {{ $libro->cantidad_disponible }})
                     </option>
                 @endforeach
             </select>
-            @error('libro_id')
+            <input type="hidden" name="libros[]" :value="libroSeleccionado">
+            @error('libros')
+                <span class="text-sm text-red-500">{{ $message }}</span>
+            @enderror
+            @error('libros.0')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror
         </div>
 
         <div class="flex flex-col">
             <label for="fecha_prestamo">Fecha del préstamo</label>
-            <input type="date" name="fecha_prestamo" id="fecha_prestamo" value="{{ old('fecha_prestamo', $prestamo->fecha_prestamo->format('Y-m-d')) }}" class="rounded border border-gray-300 px-2 py-1" required>
+            <input type="date" name="fecha_prestamo" id="fecha_prestamo" value="{{ old('fecha_prestamo', $prestamo->fecha_prestamo) }}" class="rounded border border-gray-300 px-2 py-1" required>
             @error('fecha_prestamo')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror
@@ -49,7 +53,7 @@
 
         <div class="flex flex-col">
             <label for="fecha_vencimiento">Fecha de vencimiento</label>
-            <input type="date" name="fecha_vencimiento" id="fecha_vencimiento" value="{{ old('fecha_vencimiento', $prestamo->fecha_vencimiento->format('Y-m-d')) }}" class="rounded border border-gray-300 px-2 py-1" required>
+            <input type="date" name="fecha_vencimiento" id="fecha_vencimiento" value="{{ old('fecha_vencimiento', $prestamo->fecha_vencimiento) }}" class="rounded border border-gray-300 px-2 py-1" required>
             @error('fecha_vencimiento')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror
@@ -58,19 +62,10 @@
         <div class="flex flex-col">
             <label for="estado">Estado</label>
             <select name="estado" id="estado" class="rounded border border-gray-300 bg-white px-2 py-1" required>
-                <option value="activo" {{ old('estado', $prestamo->estado) == 'activo' ? 'selected' : '' }}>Activo</option>
+                <option value="pendiente" {{ old('estado', $prestamo->estado) == 'pendiente' ? 'selected' : '' }}>Pendiente</option>
                 <option value="devuelto" {{ old('estado', $prestamo->estado) == 'devuelto' ? 'selected' : '' }}>Devuelto</option>
-                <option value="retrasado" {{ old('estado', $prestamo->estado) == 'retrasado' ? 'selected' : '' }}>Retrasado</option>
             </select>
             @error('estado')
-                <span class="text-sm text-red-500">{{ $message }}</span>
-            @enderror
-        </div>
-
-        <div class="col-span-2 flex flex-col">
-            <label for="observaciones">Observaciones</label>
-            <textarea name="observaciones" id="observaciones" class="rounded border border-gray-300 px-2 py-1">{{ old('observaciones', $prestamo->observaciones) }}</textarea>
-            @error('observaciones')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror
         </div>

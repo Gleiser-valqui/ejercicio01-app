@@ -3,8 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Prestamo extends Model
 {
@@ -18,31 +16,30 @@ class Prestamo extends Model
         'observaciones',
     ];
 
-    protected function casts(): array
+    public function usuario()
     {
-        return [
-            'fecha_prestamo' => 'date',
-            'fecha_vencimiento' => 'date',
-        ];
+        return $this->belongsTo(Usuario::class, 'usuario_id');
     }
 
-    public function usuario(): BelongsTo
+    public function detalles()
     {
-        return $this->belongsTo(Usuario::class);
+        return $this->hasMany(DetallePrestamo::class, 'prestamo_id');
     }
 
-    public function detalles(): HasMany
+    public function libros()
     {
-        return $this->hasMany(DetallePrestamo::class);
+        return $this->belongsToMany(Libro::class, 'detalle_prestamo', 'prestamo_id', 'libro_id')
+            ->withPivot('cantidad', 'estado')
+            ->withTimestamps();
     }
 
-    public function devoluciones(): HasMany
+    public function devolucion()
     {
-        return $this->hasMany(Devolucion::class);
+        return $this->hasOne(Devolucion::class, 'prestamo_id');
     }
 
-    public function sanciones(): HasMany
+    public function sanciones()
     {
-        return $this->hasMany(Sancion::class);
+        return $this->hasMany(Sancion::class, 'prestamo_id');
     }
 }

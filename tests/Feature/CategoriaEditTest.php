@@ -1,10 +1,15 @@
 <?php
 
 use App\Models\Categoria;
+use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
 uses(TestCase::class, LazilyRefreshDatabase::class);
+
+beforeEach(function () {
+    $this->actingAs(User::factory()->create());
+});
 
 it('returns not found when the requested category does not exist', function () {
     $this->get(route('categorias.edit', 1))

@@ -7,8 +7,14 @@
 @endsection
 
 @section('contenido')
-    @if(session('correcto'))
-        <p class="mb-4 rounded bg-green-500 px-4 py-2 text-white">{{ session('correcto') }}</p>
+<div class="flex items-center justify-between mt-4 mb-4">
+    <h1>Bienvenido a la lista de sanciones</h1>
+</div>
+    @if(session('success'))
+        <p class="mb-4 rounded bg-green-500 px-4 py-2 text-white">{{ session('success') }}</p>
+    @endif
+    @if(session('error'))
+        <p class="mb-4 rounded bg-red-500 px-4 py-2 text-white">{{ session('error') }}</p>
     @endif
 
     <div class="flex w-full overflow-auto">
@@ -32,21 +38,21 @@
                         <td class="border border-gray-300 px-3 py-2">{{ $sancion->fecha_inicio }}</td>
                         <td class="border border-gray-300 px-3 py-2">{{ $sancion->estado }}</td>
                         <td class="border border-gray-300 px-3 py-2">
-                            <div class="flex gap-2">
+                            <div class="flex gap-2" x-data="{ modalAbierto: false }">
                                 <a href="{{ route('sanciones.edit', $sancion->id) }}" class="rounded bg-green-600 px-3 py-1 text-white hover:bg-green-500">
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 <button type="button" class="rounded bg-red-600 px-3 py-1 text-white"
-                                    onclick="document.getElementById('modal-delete-{{ $sancion->id }}').classList.remove('hidden')">
+                                    @click="modalAbierto = true">
                                     <i class="fas fa-trash"></i>
                                 </button>
-                                <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/30 hidden" id="modal-delete-{{ $sancion->id }}">
+                                <div x-show="modalAbierto" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
                                     <div class="rounded bg-white p-5 shadow-lg">
                                         <h1 class="rounded bg-red-400 p-2">Confirmar eliminación</h1>
                                         <p class="mb-4 mt-4 px-2">¿Estás seguro de que deseas eliminar la sanción #{{ $sancion->id }}?</p>
                                         <div class="flex justify-end space-x-2 rounded bg-gray-200 p-2">
                                             <button type="button" class="rounded bg-gray-400 px-4 py-1 text-white"
-                                                onclick="document.getElementById('modal-delete-{{ $sancion->id }}').classList.add('hidden')">
+                                                @click="modalAbierto = false">
                                                 Cancelar
                                             </button>
                                             <form action="{{ route('sanciones.destroy', $sancion->id) }}" method="POST">

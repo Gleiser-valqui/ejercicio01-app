@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('prestamo_id')->constrained('prestamos')->cascadeOnDelete();
             $table->date('fecha_devolucion');
-            $table->string('estado_libro', 50)->nullable();
+            $table->string('estado_libro', 30);
             $table->text('observaciones')->nullable();
             $table->timestamps();
         });

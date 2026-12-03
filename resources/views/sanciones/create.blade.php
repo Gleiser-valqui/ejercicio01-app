@@ -63,7 +63,7 @@
 
         <div class="flex flex-col">
             <label for="monto">Monto</label>
-            <input type="number" step="0.01" name="monto" id="monto" value="{{ old('monto', 0) }}" class="rounded border border-gray-300 px-2 py-1" required>
+            <input type="number" step="0.01" min="0" name="monto" id="monto" value="{{ old('monto', 0) }}" class="rounded border border-gray-300 px-2 py-1" required>
             @error('monto')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror
@@ -71,7 +71,7 @@
 
         <div class="flex flex-col">
             <label for="dias_suspension">Días de suspensión</label>
-            <input type="number" name="dias_suspension" id="dias_suspension" value="{{ old('dias_suspension', 0) }}" class="rounded border border-gray-300 px-2 py-1" required>
+            <input type="number" min="0" name="dias_suspension" id="dias_suspension" value="{{ old('dias_suspension', 0) }}" class="rounded border border-gray-300 px-2 py-1" required>
             @error('dias_suspension')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror
@@ -79,7 +79,7 @@
 
         <div class="flex flex-col">
             <label for="fecha_inicio">Fecha de inicio</label>
-            <input type="date" name="fecha_inicio" id="fecha_inicio" value="{{ old('fecha_inicio', date('Y-m-d')) }}" class="rounded border border-gray-300 px-2 py-1">
+            <input type="date" name="fecha_inicio" id="fecha_inicio" value="{{ old('fecha_inicio', date('Y-m-d')) }}" class="rounded border border-gray-300 px-2 py-1" required>
             @error('fecha_inicio')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror
@@ -96,9 +96,8 @@
         <div class="flex flex-col">
             <label for="estado">Estado</label>
             <select name="estado" id="estado" class="rounded border border-gray-300 bg-white px-2 py-1" required>
-                <option value="Activa" {{ old('estado', 'Activa') == 'Activa' ? 'selected' : '' }}>Activa</option>
-                <option value="Pagada" {{ old('estado') == 'Pagada' ? 'selected' : '' }}>Pagada</option>
-                <option value="Cumplida" {{ old('estado') == 'Cumplida' ? 'selected' : '' }}>Cumplida</option>
+                <option value="activo" {{ old('estado', 'activo') == 'activo' ? 'selected' : '' }}>Activa</option>
+                <option value="inactivo" {{ old('estado') == 'inactivo' ? 'selected' : '' }}>Inactiva</option>
             </select>
             @error('estado')
                 <span class="text-sm text-red-500">{{ $message }}</span>

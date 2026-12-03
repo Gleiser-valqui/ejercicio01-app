@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Usuario;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Validation\Rule;
 
 class UsuarioController extends Controller
 {
@@ -23,31 +24,21 @@ class UsuarioController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'dni' => 'required|digits:8|unique:usuarios,dni',
             'nombres' => 'required|string|max:255',
             'apellidos' => 'required|string|max:255',
             'tipo' => 'required|in:Estudiante,Docente',
             'email' => 'required|email|max:255|unique:usuarios,email',
-            'telefono' => 'nullable|string|max:255',
-            'grado_seccion' => 'nullable|string|max:255',
-            'foto_url' => 'nullable|url|max:255',
+            'telefono' => 'nullable|string|max:20',
+            'grado_seccion' => 'nullable|string|max:50',
+            'foto_url' => 'nullable|url',
             'estado' => 'required|in:Activo,Sancionado',
         ]);
 
-        $usuario = new Usuario;
-        $usuario->dni = $request->dni;
-        $usuario->nombres = $request->nombres;
-        $usuario->apellidos = $request->apellidos;
-        $usuario->tipo = $request->tipo;
-        $usuario->email = $request->email;
-        $usuario->telefono = $request->telefono;
-        $usuario->grado_seccion = $request->grado_seccion;
-        $usuario->foto_url = $request->foto_url;
-        $usuario->estado = $request->estado;
-        $usuario->save();
+        Usuario::create($validated);
 
-        return redirect()->route('usuarios.index')->with('correcto', 'Usuario creado correctamente.');
+        return redirect()->route('usuarios.index')->with('success', 'Usuario creado exitosamente.');
     }
 
     public function edit(int $id): View
@@ -60,38 +51,27 @@ class UsuarioController extends Controller
     public function update(Request $request, int $id): RedirectResponse
     {
         $usuario = Usuario::findOrFail($id);
-
-        $request->validate([
-            'dni' => 'required|digits:8|unique:usuarios,dni,'.$usuario->id,
+        $validated = $request->validate([
+            'dni' => ['required', 'digits:8', Rule::unique('usuarios', 'dni')->ignore($usuario)],
             'nombres' => 'required|string|max:255',
             'apellidos' => 'required|string|max:255',
             'tipo' => 'required|in:Estudiante,Docente',
-            'email' => 'required|email|max:255|unique:usuarios,email,'.$usuario->id,
-            'telefono' => 'nullable|string|max:255',
-            'grado_seccion' => 'nullable|string|max:255',
-            'foto_url' => 'nullable|url|max:255',
+            'email' => ['required', 'email', 'max:255', Rule::unique('usuarios', 'email')->ignore($usuario)],
+            'telefono' => 'nullable|string|max:20',
+            'grado_seccion' => 'nullable|string|max:50',
+            'foto_url' => 'nullable|url',
             'estado' => 'required|in:Activo,Sancionado',
         ]);
 
-        $usuario->dni = $request->dni;
-        $usuario->nombres = $request->nombres;
-        $usuario->apellidos = $request->apellidos;
-        $usuario->tipo = $request->tipo;
-        $usuario->email = $request->email;
-        $usuario->telefono = $request->telefono;
-        $usuario->grado_seccion = $request->grado_seccion;
-        $usuario->foto_url = $request->foto_url;
-        $usuario->estado = $request->estado;
-        $usuario->save();
+        $usuario->update($validated);
 
-        return redirect()->route('usuarios.index')->with('correcto', 'Usuario actualizado correctamente.');
+        return redirect()->route('usuarios.index')->with('success', 'Usuario actualizado exitosamente.');
     }
 
     public function destroy(int $id): RedirectResponse
     {
-        $usuario = Usuario::findOrFail($id);
-        $usuario->delete();
+        Usuario::findOrFail($id)->delete();
 
-        return redirect()->route('usuarios.index')->with('correcto', 'Usuario eliminado correctamente.');
+        return redirect()->route('usuarios.index')->with('success', 'Usuario eliminado exitosamente.');
     }
 }

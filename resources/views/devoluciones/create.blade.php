@@ -35,7 +35,10 @@
 
         <div class="flex flex-col">
             <label for="estado_libro">Estado del libro</label>
-            <input type="text" name="estado_libro" id="estado_libro" value="{{ old('estado_libro') }}" class="rounded border border-gray-300 px-2 py-1">
+            <select name="estado_libro" id="estado_libro" class="rounded border border-gray-300 bg-white px-2 py-1" required>
+                <option value="Bueno" {{ old('estado_libro', 'Bueno') == 'Bueno' ? 'selected' : '' }}>Bueno</option>
+                <option value="Dañado" {{ old('estado_libro') == 'Dañado' ? 'selected' : '' }}>Dañado</option>
+            </select>
             @error('estado_libro')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror

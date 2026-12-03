@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Devolucion extends Model
 {
@@ -16,15 +15,8 @@ class Devolucion extends Model
         'observaciones',
     ];
 
-    protected function casts(): array
+    public function prestamo()
     {
-        return [
-            'fecha_devolucion' => 'date',
-        ];
-    }
-
-    public function prestamo(): BelongsTo
-    {
-        return $this->belongsTo(Prestamo::class);
+        return $this->belongsTo(Prestamo::class, 'prestamo_id');
     }
 }

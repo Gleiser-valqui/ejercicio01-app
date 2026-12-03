@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Usuario extends Model
 {
@@ -21,18 +20,13 @@ class Usuario extends Model
         'estado',
     ];
 
-    public function getNombreCompletoAttribute(): string
+    public function prestamos()
     {
-        return $this->nombres.' '.$this->apellidos;
+        return $this->hasMany(Prestamo::class, 'usuario_id');
     }
 
-    public function prestamos(): HasMany
+    public function sanciones()
     {
-        return $this->hasMany(Prestamo::class);
-    }
-
-    public function sanciones(): HasMany
-    {
-        return $this->hasMany(Sancion::class);
+        return $this->hasMany(Sancion::class, 'usuario_id');
     }
 }

@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Categoria extends Model
 {
@@ -15,8 +14,8 @@ class Categoria extends Model
         'estado',
     ];
 
-    public function libros(): HasMany
+    public function libros()
     {
-        return $this->hasMany(Libro::class);
+        return $this->hasMany(Libro::class, 'categoria_id');
     }
 }

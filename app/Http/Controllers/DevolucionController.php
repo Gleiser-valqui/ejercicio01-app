@@ -4,76 +4,84 @@ namespace App\Http\Controllers;
 
 use App\Models\Devolucion;
 use App\Models\Prestamo;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class DevolucionController extends Controller
 {
     public function index(): View
     {
-        $devoluciones = Devolucion::all();
+        $devoluciones = Devolucion::with('prestamo.usuario')->get();
 
         return view('devoluciones.index', compact('devoluciones'));
     }
 
     public function create(): View
     {
-        $prestamos = Prestamo::with('usuario')->get();
+        $prestamos = Prestamo::with('usuario')
+            ->where('estado', 'pendiente')
+            ->whereDoesntHave('devolucion')
+            ->get();
 
         return view('devoluciones.create', compact('prestamos'));
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'prestamo_id' => 'required|exists:prestamos,id',
             'fecha_devolucion' => 'required|date',
-            'estado_libro' => 'nullable|string|max:50',
+            'estado_libro' => 'required|string|max:30',
             'observaciones' => 'nullable|string',
         ]);
 
-        $devolucion = new Devolucion;
-        $devolucion->prestamo_id = $request->prestamo_id;
-        $devolucion->fecha_devolucion = $request->fecha_devolucion;
-        $devolucion->estado_libro = $request->estado_libro;
-        $devolucion->observaciones = $request->observaciones;
-        $devolucion->save();
+        DB::transaction(function () use ($validated): void {
+            $prestamo = Prestamo::lockForUpdate()->findOrFail($validated['prestamo_id']);
 
-        return redirect()->route('devoluciones.index')->with('correcto', 'Devolución creada correctamente.');
+            if ($prestamo->estado !== 'pendiente' || $prestamo->devolucion()->exists()) {
+                throw ValidationException::withMessages([
+                    'prestamo_id' => 'El préstamo ya fue devuelto o no está pendiente.',
+                ]);
+            }
+
+            $prestamo->devolucion()->create(collect($validated)->except('prestamo_id')->all());
+            $prestamo->update(['estado' => 'devuelto']);
+        });
+
+        return redirect()->route('devoluciones.index')->with('correcto', 'Devolución registrada correctamente.');
     }
 
     public function edit(int $id): View
     {
         $devolucion = Devolucion::findOrFail($id);
-        $prestamos = Prestamo::with('usuario')->get();
 
-        return view('devoluciones.edit', compact('devolucion', 'prestamos'));
+        return view('devoluciones.edit', compact('devolucion'));
     }
 
     public function update(Request $request, int $id): RedirectResponse
     {
-        $request->validate([
-            'prestamo_id' => 'required|exists:prestamos,id',
+        $devolucion = Devolucion::findOrFail($id);
+        $validated = $request->validate([
             'fecha_devolucion' => 'required|date',
-            'estado_libro' => 'nullable|string|max:50',
+            'estado_libro' => 'required|string|max:30',
             'observaciones' => 'nullable|string',
         ]);
 
-        $devolucion = Devolucion::findOrFail($id);
-        $devolucion->prestamo_id = $request->prestamo_id;
-        $devolucion->fecha_devolucion = $request->fecha_devolucion;
-        $devolucion->estado_libro = $request->estado_libro;
-        $devolucion->observaciones = $request->observaciones;
-        $devolucion->save();
+        $devolucion->update($validated);
 
         return redirect()->route('devoluciones.index')->with('correcto', 'Devolución actualizada correctamente.');
     }
 
     public function destroy(int $id): RedirectResponse
     {
-        $devolucion = Devolucion::findOrFail($id);
-        $devolucion->delete();
+        DB::transaction(function () use ($id): void {
+            $devolucion = Devolucion::with('prestamo')->findOrFail($id);
+            $devolucion->prestamo->update(['estado' => 'pendiente']);
+            $devolucion->delete();
+        });
 
         return redirect()->route('devoluciones.index')->with('correcto', 'Devolución eliminada correctamente.');
     }

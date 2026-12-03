@@ -11,9 +11,9 @@ return new class extends Migration
         Schema::create('libros', function (Blueprint $table) {
             $table->id();
             $table->string('titulo');
-            $table->string('cod_sbn')->unique()->nullable();
+            $table->string('cod_sbn')->unique();
             $table->string('editorial')->nullable();
-            $table->smallInteger('anio_publicacion')->nullable();
+            $table->date('anio_publicacion')->nullable();
             $table->foreignId('categoria_id')->constrained('categorias')->cascadeOnDelete();
             $table->integer('cantidad_total')->default(0);
             $table->integer('cantidad_disponible')->default(0);

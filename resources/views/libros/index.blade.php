@@ -7,8 +7,11 @@
 @endsection
 
 @section('contenido')
-    @if(session('correcto'))
-        <p class="mb-4 rounded bg-green-500 px-4 py-2 text-white">{{ session('correcto') }}</p>
+<div class="flex items-center justify-between mt-4 mb-4">
+    <h1>Bienvenido a la lista de libros</h1>
+</div>
+    @if(session('success'))
+        <p class="mb-4 rounded bg-green-500 px-4 py-2 text-white">{{ session('success') }}</p>
     @endif
 
     <div class="flex w-full overflow-auto">
@@ -30,31 +33,27 @@
                         <td class="border border-gray-300 px-3 py-2">{{ $libro->titulo }}</td>
                         <td class="border border-gray-300 px-3 py-2">{{ $libro->cod_sbn }}</td>
                         <td class="border border-gray-300 px-3 py-2">
-                            @forelse($libro->autores as $autor)
-                                {{ $autor->nombre }} {{ $autor->apellido }}@if(!$loop->last), @endif
-                            @empty
-                                Sin autor
-                            @endforelse
+                            {{ $libro->autores->pluck('nombre')->implode(', ') ?: 'Sin autor' }}
                         </td>
                         <td class="border border-gray-300 px-3 py-2">{{ $libro->categoria->nombre ?? 'Sin categoría' }}</td>
                         <td class="border border-gray-300 px-3 py-2">{{ $libro->cantidad_disponible }} / {{ $libro->cantidad_total }}</td>
                         <td class="border border-gray-300 px-3 py-2">{{ $libro->estado }}</td>
                         <td class="border border-gray-300 px-3 py-2">
-                            <div class="flex gap-2">
+                            <div class="flex gap-2" x-data="{ modalAbierto: false }">
                                 <a href="{{ route('libros.edit', $libro->id) }}" class="rounded bg-green-600 px-3 py-1 text-white hover:bg-green-500">
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 <button type="button" class="rounded bg-red-600 px-3 py-1 text-white"
-                                    onclick="document.getElementById('modal-delete-{{ $libro->id }}').classList.remove('hidden')">
+                                    @click="modalAbierto = true">
                                     <i class="fas fa-trash"></i>
                                 </button>
-                                <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/30 hidden" id="modal-delete-{{ $libro->id }}">
+                                <div x-show="modalAbierto" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
                                     <div class="rounded bg-white p-5 shadow-lg">
                                         <h1 class="rounded bg-red-400 p-2">Confirmar eliminación</h1>
                                         <p class="mb-4 mt-4 px-2">¿Estás seguro de que deseas eliminar el libro {{ $libro->titulo }}?</p>
                                         <div class="flex justify-end space-x-2 rounded bg-gray-200 p-2">
                                             <button type="button" class="rounded bg-gray-400 px-4 py-1 text-white"
-                                                onclick="document.getElementById('modal-delete-{{ $libro->id }}').classList.add('hidden')">
+                                                @click="modalAbierto = false">
                                                 Cancelar
                                             </button>
                                             <form action="{{ route('libros.destroy', $libro->id) }}" method="POST">

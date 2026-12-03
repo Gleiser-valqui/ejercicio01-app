@@ -7,6 +7,10 @@
 @endsection
 
 @section('contenido')
+    @if(session('error'))
+        <p class="mb-4 rounded bg-red-500 px-4 py-2 text-white">{{ session('error') }}</p>
+    @endif
+
     <form action="{{ route('libros.store') }}" method="POST" class="grid grid-cols-2 gap-4">
         @csrf
 
@@ -20,7 +24,7 @@
 
         <div class="flex flex-col">
             <label for="cod_sbn">Código</label>
-            <input type="text" name="cod_sbn" id="cod_sbn" value="{{ old('cod_sbn') }}" class="rounded border border-gray-300 px-2 py-1">
+            <input type="text" name="cod_sbn" id="cod_sbn" value="{{ old('cod_sbn') }}" class="rounded border border-gray-300 px-2 py-1" required>
             @error('cod_sbn')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror
@@ -28,7 +32,7 @@
 
         <div class="flex flex-col">
             <label for="editorial">Editorial</label>
-            <input type="text" name="editorial" id="editorial" value="{{ old('editorial') }}" class="rounded border border-gray-300 px-2 py-1">
+            <input type="text" name="editorial" id="editorial" value="{{ old('editorial') }}" class="rounded border border-gray-300 px-2 py-1" required>
             @error('editorial')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror
@@ -36,7 +40,7 @@
 
         <div class="flex flex-col">
             <label for="anio_publicacion">Año de publicación</label>
-            <input type="number" name="anio_publicacion" id="anio_publicacion" value="{{ old('anio_publicacion') }}" class="rounded border border-gray-300 px-2 py-1">
+            <input type="date" name="anio_publicacion" id="anio_publicacion" value="{{ old('anio_publicacion') }}" class="rounded border border-gray-300 px-2 py-1" required>
             @error('anio_publicacion')
                 <span class="text-sm text-red-500">{{ $message }}</span>
             @enderror

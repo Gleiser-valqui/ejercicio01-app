@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DetallePrestamo extends Model
 {
@@ -16,13 +15,13 @@ class DetallePrestamo extends Model
         'estado',
     ];
 
-    public function prestamo(): BelongsTo
+    public function prestamo()
     {
-        return $this->belongsTo(Prestamo::class);
+        return $this->belongsTo(Prestamo::class, 'prestamo_id');
     }
 
-    public function libro(): BelongsTo
+    public function libro()
     {
-        return $this->belongsTo(Libro::class);
+        return $this->belongsTo(Libro::class, 'libro_id');
     }
 }

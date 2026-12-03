@@ -2,18 +2,25 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class LibroAutor extends Pivot
+class LibroAutor extends Model
 {
     protected $table = 'libro_autor';
 
-    protected $primaryKey = 'id';
-
-    public $incrementing = true;
-
     protected $fillable = [
-        'libro_id',
         'autor_id',
+        'libro_id',
     ];
+
+    public function autor(): BelongsTo
+    {
+        return $this->belongsTo(Autore::class, 'autor_id');
+    }
+
+    public function libro(): BelongsTo
+    {
+        return $this->belongsTo(Libro::class, 'libro_id');
+    }
 }
